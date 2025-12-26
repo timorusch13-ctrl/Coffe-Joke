@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Joke</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --m3-surface: #1C1B1F;
+            --m3-on-surface: #E6E1E5;
+            --m3-primary: #D0BCFF;
+            --m3-on-primary: #381E72;
+            --m3-secondary-container: #4A4458;
+            --m3-on-secondary-container: #E8DEF8;
+            --m3-tertiary: #EFB8C8;
+        }
+
+        /* Scrollbar überall entfernen */
+        * {
+            -ms-overflow-style: none;  /* Internet Explorer/Edge */
+            scrollbar-width: none;     /* Firefox */
+        }
+
+        *::-webkit-scrollbar {
+            display: none;             /* Chrome, Safari, Opera */
+        }
+
+        body {
+            font-family: 'Google Sans', sans-serif;
+            background-color: var(--m3-surface);
+            color: var(--m3-on-surface);
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .m3-card {
+            background-color: var(--m3-secondary-container);
+            color: var(--m3-on-secondary-container);
+            border-radius: 28px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .m3-fab {
+            background-color: var(--m3-primary);
+            color: var(--m3-on-primary);
+            border-radius: 16px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+
+        .m3-fab:active {
+            transform: scale(0.9);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-6">
+
+    <!-- Header -->
+    <header class="w-full max-w-md flex justify-between items-center mb-10 mt-4">
+        <h1 class="text-3xl font-bold tracking-tight text-[#D0BCFF]">Coffee Joke</h1>
+        <div id="status-dot" class="w-3 h-3 rounded-full bg-[#EFB8C8] opacity-50 transition-all duration-500"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="w-full max-w-md flex-grow flex flex-col items-center justify-center">
+        
+        <div id="joke-container" class="m3-card p-8 w-full shadow-xl fade-in text-center min-h-[250px] flex flex-col justify-center border border-white/5">
+            <span id="date-label" class="text-xs uppercase tracking-widest opacity-60 mb-4 font-medium">Heute</span>
+            <p id="joke-text" class="text-2xl font-medium leading-relaxed">Lade Koffein-Humor...</p>
+        </div>
+
+    </main>
+
+    <!-- Navigation Button -->
+    <footer class="w-full max-w-md flex flex-col items-center py-10 gap-4">
+        <p class="text-xs opacity-40 mb-2">Tippe 4x auf den Tag, um vorzuspringen</p>
+        <button id="day-trigger" class="m3-fab w-20 h-20 flex items-center justify-center text-3xl font-bold">
+            <!-- Wird per JS befüllt -->
+        </button>
+    </footer>
+
+    <script>
+        const jokes = [
+            "Was ist die Lieblingsmusik von Kaffeebohnen? Brew-nars Mars.",
+            "Warum ging der Kaffee zum Psychologen? Er fühlte sich so gefiltert.",
+            "Wie nennt man einen traurigen Kaffee? Depresso.",
+            "Was sagt der Kaffee, wenn er beleidigt wird? Das lässt mich völlig kalt.",
+            "Wie trinken Informatiker ihren Kaffee? Java-Script.",
+            "Warum sind Kaffeebohnen so gute Zeugen? Weil sie immer dabei waren, als es gemahlen wurde.",
+            "Mein Kaffee ist heute so stark, er hat mich gerade nach meinen Steuern gefragt.",
+            "Ein Kaffee am Morgen vertreibt Kummer und Sorgen... und die Müdigkeit... und Leute, die vor dem ersten Schluck reden.",
+            "Ich habe versucht, mit dem Kaffee aufzuhören. Es waren die schlimmsten 5 Minuten meines Lebens.",
+            "Was ist der Unterschied zwischen Kaffee und deiner Meinung? Nach dem Kaffee habe ich gefragt.",
+            "Kaffee dehydriert den Körper nicht. Ich wäre sonst schon Staub.",
+            "Warum hat der Espresso keine Freunde? Weil er immer so unter Druck steht.",
+            "Was macht ein Kaffee im Fitnessstudio? Er kocht vor Wut, weil er keine Kapseln heben kann.",
+            "Wie nennt man Kaffee, der aus der Mode ist? Has-Bean.",
+            "Was ist das Gegenteil von Kaffeeklatsch? Espresso-Schlag.",
+            "Woran erkennt man einen motivierten Barista? Er ist immer voll auf der Bohne.",
+            "Wann schmeckt der Kaffee am besten? Wenn er von jemand anderem bezahlt wurde.",
+            "Warum ist Kaffee die beste Droge? Weil er legal ist und man trotzdem zittert wie ein Weltmeister.",
+            "Treffen sich zwei Kaffeebohnen. Sagt die eine: 'Du siehst aber mitgenommen aus!' Sagt die andere: 'Ja, ich wurde gerade erst gemahlen.'",
+            "Was passiert, wenn man zu viel Kaffee trinkt? Man sieht Geräusche und hört Farben.",
+            "Was ist der Albtraum eines Kaffees? Eine Teeparty.",
+            "Wie nennt man einen Kaffee, der nicht schlafen kann? Wach-holder.",
+            "Warum war der Kaffee am Boden zerstört? Er wurde in eine Tasse geschüttet.",
+            "Ein Espresso sagt zum Latte Macchiato: 'Schau dich an, du bist nur eine verlängerte Milch!'"
+        ];
+
+        let clickCount = 0;
+        let daysOffset = 0;
+        
+        const jokeText = document.getElementById('joke-text');
+        const dateLabel = document.getElementById('date-label');
+        const dayBtn = document.getElementById('day-trigger');
+        const statusDot = document.getElementById('status-dot');
+        const jokeContainer = document.getElementById('joke-container');
+
+        function updateDisplay() {
+            const targetDate = new Date();
+            targetDate.setDate(targetDate.getDate() + daysOffset);
+            
+            // Witz berechnen (Modulo sorgt für Rotation innerhalb des Arrays)
+            const index = (targetDate.getFullYear() + targetDate.getMonth() + targetDate.getDate()) % jokes.length;
+            
+            // UI Update mit kleiner Animation
+            jokeContainer.style.opacity = "0";
+            setTimeout(() => {
+                jokeText.innerText = jokes[index];
+                
+                if (daysOffset === 0) {
+                    dateLabel.innerText = "Heute";
+                    dayBtn.innerText = new Date().getDate();
+                } else {
+                    const options = { day: '2-digit', month: '2-digit' };
+                    dateLabel.innerText = "Vorschau: " + targetDate.toLocaleDateString('de-DE', options);
+                    dayBtn.innerText = targetDate.getDate();
+                }
+                
+                jokeContainer.style.opacity = "1";
+            }, 200);
+
+            // Visuelles Feedback am Statuspunkt
+            if (daysOffset > 0) {
+                statusDot.style.backgroundColor = "#D0BCFF";
+                statusDot.style.opacity = "1";
+                statusDot.style.transform = "scale(1.5)";
+            } else {
+                statusDot.style.backgroundColor = "#EFB8C8";
+                statusDot.style.opacity = "0.5";
+                statusDot.style.transform = "scale(1)";
+            }
+        }
+
+        dayBtn.addEventListener('click', () => {
+            clickCount++;
+            
+            // Feedback bei jedem Klick
+            dayBtn.style.transform = "scale(0.9)";
+            setTimeout(() => dayBtn.style.transform = "scale(1)", 100);
+
+            if (clickCount >= 4) {
+                daysOffset++; // Nächster Tag
+                clickCount = 0;
+                updateDisplay();
+            }
+        });
+
+        // Initialer Aufruf
+        window.onload = updateDisplay;
+    </script>
+</body>
+</html>
